@@ -7,7 +7,7 @@
     return;
   }
   const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-  const bucket = 'trip-photos', MAX_PHOTOS = 6, MAX_BYTES = 5 * 1024 * 1024;
+  const bucket = 'Trip-photos', MAX_PHOTOS = 6, MAX_BYTES = 5 * 1024 * 1024;
   let currentPhotos = [];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const message = (id, txt, bad=false) => { $(id).textContent = txt; $(id).className = 'form-message ' + (bad ? 'error' : 'success'); };
