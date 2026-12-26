@@ -63,7 +63,7 @@
     const rows=retained.filter(p=>p.id!=='legacy').map((p,i)=>({trip_id:tripId,image_url:p.image_url,storage_path:p.storage_path||pathFromUrl(p.image_url),sort_order:i}));
     const uploaded=[];
     for(const file of files){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=`${tripId}/${crypto.randomUUID()}.${ext}`;const up=await db.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(up.error){if(uploaded.length)await db.storage.from(bucket).remove(uploaded);message('form-message',up.error.message,true);return;}uploaded.push(path);const url=db.storage.from(bucket).getPublicUrl(path).data.publicUrl;rows.push({trip_id:tripId,image_url:url,storage_path:path,sort_order:rows.length});}
-    if(rows.length){const ins=await db.from('trip_images').insert(rows);if(ins.error){if(uploaded.length)await db.storage.from(bucket).remove(uploaded);message('form-message',ins.error.message,true);return;}}
+    if(rows.length){const ins=await db.from('trip_images').upsert(rows,{onConflict:'trip_id,image_url',ignoreDuplicates:true});if(ins.error){if(uploaded.length)await db.storage.from(bucket).remove(uploaded);message('form-message',ins.error.message,true);return;}}
     const urls=rows.sort((a,b)=>a.sort_order-b.sort_order).map(r=>r.image_url);
     const upd=await db.from('trips').update({image_urls:urls}).eq('id',tripId);if(upd.error){message('form-message',upd.error.message,true);return;}
     resetForm();message('form-message','Voyage et galerie enregistrés avec succès.');await loadTrips();
