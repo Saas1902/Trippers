@@ -39,10 +39,29 @@
     $('admin-trip-list').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editTrip(data.find(t=>t.id===b.dataset.edit))));
     $('admin-trip-list').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteTrip(b.dataset.delete)));
   }
-  function editTrip(t){
-    $('trip-id').value=t.id;$('trip-title').value=t.title||'';$('trip-destination').value=t.destination||''$('trip-program').value=t.program||'';;$('trip-price').value=t.price_mad??'';$('trip-start').value=t.start_date||'';$('trip-end').value=t.end_date||'';$('trip-description').value=t.description||'';$('trip-published').checked=!!t.published;
-    currentPhotos=(t.trip_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));$('trip-images').value='';renderPhotos();$('form-title').textContent='Modifier le voyage';$('cancel-edit').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
-  }
+  
+function editTrip(t) {
+  $('trip-id').value = t.id;
+  $('trip-title').value = t.title || '';
+  $('trip-destination').value = t.destination || '';
+  $('trip-program').value = t.program || '';
+  $('trip-price').value = t.price_mad ?? '';
+  $('trip-start').value = t.start_date || '';
+  $('trip-end').value = t.end_date || '';
+  $('trip-description').value = t.description || '';
+  $('trip-published').checked = !!t.published;
+
+  currentPhotos = (t.trip_images || []).sort(
+    (a, b) => (a.sort_order || 0) - (b.sort_order || 0)
+  );
+
+  $('trip-images').value = '';
+  renderPhotos();
+  $('form-title').textContent = 'Modifier le voyage';
+  $('cancel-edit').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
   function resetForm(){ $('trip-form').reset();$('trip-id').value='';$('trip-published').checked=true;currentPhotos=[];$('existing-photos').innerHTML='';$('photo-count').textContent='Aucune photo sélectionnée.';$('form-title').textContent='Ajouter un voyage';$('cancel-edit').hidden=true; }
   $('cancel-edit').addEventListener('click',resetForm);
   $('trip-form').addEventListener('submit',async e=>{
