@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Programme du voyage | TRIPPERS</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .program-page {
+      max-width: 850px;
+      margin: 50px auto;
+      padding: 24px;
+    }
+    .program-back {
+      display: inline-block;
+      margin-bottom: 30px;
+      color: #d77b4d;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .program-destination {
+      color: #d77b4d;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .program-title {
+      font-size: clamp(36px, 7vw, 64px);
+      margin: 15px 0;
+    }
+    .program-meta {
+      color: #777;
+      margin-bottom: 25px;
+    }
+    .program-photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 25px 0;
+    }
+    .program-photos img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .program-content {
+      white-space: pre-wrap;
+      line-height: 1.9;
+      font-size: 17px;
+      color: #4e5957;
+      margin-top: 30px;
+    }
+    .program-price {
+      font-size: 23px;
+      font-weight: 700;
+      margin-top: 30px;
+    }
+    .program-error {
+      padding: 30px 0;
+      color: #a33;
+    }
+    @media(max-width:600px) {
+      .program-page { margin: 20px auto; padding: 20px; }
+      .program-photos { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="program-page">
+    <a class="program-back" href="index.html">← Retour aux voyages</a>
+
+    <div id="program-result">
+      Chargement du programme...
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    const cfg = window.TRIPPERS_CONFIG;
+    const db = window.supabase.createClient(
+      cfg.supabaseUrl,
+      cfg.supabaseAnonKey
+    );
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;',
+      '"':'&quot;', "'":'&#39;'
+    })[c]);
+
+    async function loadProgram() {
+      const result = document.getElementById('program-result');
+      const id = new URLSearchParams(location.search).get('id');
+
+      if (!id) {
+        result.innerHTML = '<p class="program-error">Voyage introuvable : identifiant manquant.</p>';
+        return;
+      }
+
+      const { data, error } = await db
+        .from('trips')
+        .select('*, trip_images(image_url,sort_order)')
+        .eq('id', id)
+        .eq('published', true)
+        .single();
+
+      if (error || !data) {
+        result.innerHTML = '<p class="program-error">Impossible de trouver ce voyage.</p>';
+        return;
+      }
+
+      const photos = (data.trip_images || [])
+        .sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0));
+
+      const gallery = photos.length
+        ? `<div class="program-photos">
+            ${photos.map(p => `<img src="${esc(p.image_url)}" alt="${esc(data.title)}">`).join('')}
+           </div>`
+        : '';
+
+      result.innerHTML = `
+        <div class="program-destination">${esc(data.destination)}</div>
+        <h1 class="program-title">${esc(data.title)}</h1>
+        <div class="program-meta">
+          ${esc(data.start_date || '')}
+          ${data.end_date ? ' – ' + esc(data.end_date) : ''}
+        </div>
+        ${gallery}
+        <h2>Programme détaillé</h2>
+        <div class="program-content">${esc(data.program || 'Le programme détaillé sera bientôt disponible.')}</div>
+        <div class="program-price">${esc(data.price_mad)} DH</div>
+      `;
+    }
+
+    loadProgram();
+  </script>
+</body>
+</html>
