@@ -40,7 +40,7 @@
     $('admin-trip-list').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteTrip(b.dataset.delete)));
   }
   function editTrip(t){
-    $('trip-id').value=t.id;$('trip-title').value=t.title||'';$('trip-destination').value=t.destination||'';$('trip-price').value=t.price_mad??'';$('trip-start').value=t.start_date||'';$('trip-end').value=t.end_date||'';$('trip-description').value=t.description||'';$('trip-published').checked=!!t.published;
+    $('trip-id').value=t.id;$('trip-title').value=t.title||'';$('trip-destination').value=t.destination||''$('trip-program').value=t.program||'';;$('trip-price').value=t.price_mad??'';$('trip-start').value=t.start_date||'';$('trip-end').value=t.end_date||'';$('trip-description').value=t.description||'';$('trip-published').checked=!!t.published;
     currentPhotos=(t.trip_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));$('trip-images').value='';renderPhotos();$('form-title').textContent='Modifier le voyage';$('cancel-edit').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
   }
   function resetForm(){ $('trip-form').reset();$('trip-id').value='';$('trip-published').checked=true;currentPhotos=[];$('existing-photos').innerHTML='';$('photo-count').textContent='Aucune photo sélectionnée.';$('form-title').textContent='Ajouter un voyage';$('cancel-edit').hidden=true; }
@@ -51,7 +51,7 @@
     const retained=currentPhotos.filter(p=>!removeIds.includes(String(p.id)));
     if(retained.length+files.length>MAX_PHOTOS){message('form-message','Maximum 6 photos par voyage.',true);return;}
     if(files.some(f=>f.size>MAX_BYTES||!['image/jpeg','image/png','image/webp'].includes(f.type))){message('form-message','Vérifiez le format et la taille des photos (5 Mo maximum).',true);return;}
-    const payload={title:$('trip-title').value.trim(),destination:$('trip-destination').value.trim(),price_mad:Number($('trip-price').value),start_date:$('trip-start').value||null,end_date:$('trip-end').value||null,description:$('trip-description').value.trim(),published:$('trip-published').checked};
+    const payload={title:$('trip-title').value.trim(),destination:$('trip-destination').value.trim(),program:$('trip-program').value.trim(),price_mad:Number($('trip-price').value),start_date:$('trip-start').value||null,end_date:$('trip-end').value||null,description:$('trip-description').value.trim(),published:$('trip-published').checked};
     let tripId=id;
     if(id){const r=await db.from('trips').update(payload).eq('id',id);if(r.error){message('form-message',r.error.message,true);return;}}
     else{const r=await db.from('trips').insert({...payload,image_urls:[]}).select('id').single();if(r.error){message('form-message',r.error.message,true);return;}tripId=r.data.id;}
